@@ -1,0 +1,58 @@
+import type { TimeSlot } from '@/src/types';
+
+export const TIME_SLOTS: TimeSlot[] = [
+  {
+    id: 'slot-m1',
+    shiftId: 'shift-morning',
+    label: '07:30 – 09:00',
+    startTime: '07:30',
+    endTime: '09:00',
+    order: 1,
+    durationMinutes: 90,
+  },
+  {
+    id: 'slot-m2',
+    shiftId: 'shift-morning',
+    label: '09:15 – 10:45',
+    startTime: '09:15',
+    endTime: '10:45',
+    order: 2,
+    durationMinutes: 90,
+  },
+  {
+    id: 'slot-a1',
+    shiftId: 'shift-afternoon',
+    label: '13:30 – 15:00',
+    startTime: '13:30',
+    endTime: '15:00',
+    order: 3,
+    durationMinutes: 90,
+  },
+  {
+    id: 'slot-a2',
+    shiftId: 'shift-afternoon',
+    label: '15:15 – 16:45',
+    startTime: '15:15',
+    endTime: '16:45',
+    order: 4,
+    durationMinutes: 90,
+  },
+  {
+    id: 'slot-e1',
+    shiftId: 'shift-evening',
+    label: '17:30 – 19:00',
+    startTime: '17:30',
+    endTime: '19:00',
+    order: 5,
+    durationMinutes: 90,
+  },
+  {
+    id: 'slot-e2',
+    shiftId: 'shift-evening',
+    label: '19:15 – 20:45',
+    startTime: '19:15',
+    endTime: '20:45',
+    order: 6,
+    durationMinutes: 90,
+  },
+];

@@ -1,0 +1,53 @@
+import type { AppNotification } from '@/src/types';
+
+export const NOTIFICATIONS: AppNotification[] = [
+  {
+    id: 'notif-01',
+    title: 'Timetable submitted for Dean review',
+    message: 'Batch 21 Banking & Finance (SM Afternoon) was submitted by Ms. Chanthou Keo.',
+    category: 'REVIEW',
+    isRead: false,
+    createdAt: '2026-11-29T18:10:00Z',
+    relatedTimetableId: 'tt-b21-fin-y2',
+    targetRoles: ['SUPER_ADMIN', 'DEAN'],
+  },
+  {
+    id: 'notif-02',
+    title: 'Critical conflict detected in CS Year 3',
+    message: 'Lecturer double-booking detected on Wednesday 13:30 – 15:00 for Ms. Sreypov Heng.',
+    category: 'CONFLICT',
+    isRead: false,
+    createdAt: '2026-11-29T16:45:00Z',
+    relatedTimetableId: 'tt-b20-cs-y3',
+    targetRoles: ['SUPER_ADMIN', 'DEAN', 'LECTURER'],
+  },
+  {
+    id: 'notif-03',
+    title: 'Timetable returned with comments',
+    message: 'Dr. Sokha Vann returned Batch 21 IT (Evening) requiring Computer Lab reassignment.',
+    category: 'REVIEW',
+    isRead: false,
+    createdAt: '2026-11-28T11:20:00Z',
+    relatedTimetableId: 'tt-b21-it-y2',
+    targetRoles: ['SUPER_ADMIN', 'LECTURER'],
+  },
+  {
+    id: 'notif-04',
+    title: 'TEFL Year 1 approved for publication',
+    message: 'Prof. Dara Kem approved Batch 22 Year 1 TEFL timetable for Semester 1.',
+    category: 'PUBLICATION',
+    isRead: true,
+    createdAt: '2026-11-27T10:15:00Z',
+    relatedTimetableId: 'tt-b22-tefl-y1',
+    targetRoles: ['SUPER_ADMIN', 'DEAN'],
+  },
+  {
+    id: 'notif-05',
+    title: 'Availability window reminder',
+    message: 'Semester 1 availability preferences for Part-Time lecturers close on December 5.',
+    category: 'AVAILABILITY',
+    isRead: true,
+    createdAt: '2026-11-25T08:30:00Z',
+    targetRoles: ['SUPER_ADMIN', 'LECTURER'],
+  },
+];

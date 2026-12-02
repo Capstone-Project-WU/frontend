@@ -1,0 +1,6 @@
+{
+  "name": "APDO Operations Management System – Western University",
+  "description": "University timetable, academic calendar, resource allocation, and dean review operations platform for Western University.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
