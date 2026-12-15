@@ -13,6 +13,7 @@ const GRID_DAYS: { key: DayOfWeek; label: string; short: string }[] = [
   { key: 'THU', label: 'Thursday', short: 'Thu' },
   { key: 'FRI', label: 'Friday', short: 'Fri' },
   { key: 'SAT', label: 'Saturday', short: 'Sat' },
+  { key: 'SUN', label: 'Sunday', short: 'Sun' },
 ];
 
 const STATUS_META: Record<

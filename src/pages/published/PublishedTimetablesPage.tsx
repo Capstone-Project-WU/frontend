@@ -27,14 +27,23 @@ import { useAcademicStore } from '@/src/hooks/useAcademicStore';
 import { formatShortDate } from '@/src/utils/formatters';
 import type { DayOfWeek } from '@/src/types';
 
-const PRINT_DAYS: { key: DayOfWeek; label: string }[] = [
+const WEEKDAY_DAYS: { key: DayOfWeek; label: string }[] = [
   { key: 'MON', label: 'Monday' },
   { key: 'TUE', label: 'Tuesday' },
   { key: 'WED', label: 'Wednesday' },
   { key: 'THU', label: 'Thursday' },
   { key: 'FRI', label: 'Friday' },
-  { key: 'SAT', label: 'Saturday' },
 ];
+
+const WEEKEND_DAYS: { key: DayOfWeek; label: string }[] = [
+  { key: 'SAT', label: 'Saturday' },
+  { key: 'SUN', label: 'Sunday' },
+];
+
+const SCHEDULE_GROUPS = [
+  { key: 'WEEKDAY', title: 'Weekday Schedule', days: WEEKDAY_DAYS },
+  { key: 'WEEKEND', title: 'Weekend Schedule', days: WEEKEND_DAYS },
+] as const;
 
 export function PublishedTimetablesPage() {
   const { currentUser } = useAppContext();
@@ -64,6 +73,8 @@ export function PublishedTimetablesPage() {
   const [campusFilter, setCampusFilter] = useState('ALL');
   const [facultyFilter, setFacultyFilter] = useState('ALL');
   const [semesterFilter, setSemesterFilter] = useState('ALL');
+  const [classFilter, setClassFilter] = useState<'ALL' | 'A' | 'B'>('ALL');
+  const [scheduleFilter, setScheduleFilter] = useState<'ALL' | 'WEEKDAY' | 'WEEKEND'>('ALL');
 
   const publishedTimetables = useMemo(() => {
     return timetables.filter((tt) => {
@@ -111,11 +122,6 @@ export function PublishedTimetablesPage() {
   const activeYear = academicYears.find(
     (y) => y.id === activeTimetable?.academicYearId
   );
-
-  const activeShiftObj = shifts.find((s) => s.id === activeTimetable?.shiftId);
-  const daysToRender = activeShiftObj?.days.includes('SUN')
-    ? [...PRINT_DAYS, { key: 'SUN' as DayOfWeek, label: 'Sunday' }]
-    : PRINT_DAYS;
 
   const canSignApdo = currentUser.role === 'SUPER_ADMIN';
   const canSignDean =
@@ -238,6 +244,32 @@ export function PublishedTimetablesPage() {
                 ...semesters.map((s) => ({ value: s.id, label: s.code })),
               ]}
             />
+            <FilterDropdown
+              placeholder="All Classes"
+              value={classFilter}
+              onValueChange={(value) =>
+                setClassFilter(value === 'A' || value === 'B' ? value : 'ALL')
+              }
+              options={[
+                { value: 'ALL', label: 'All Classes' },
+                { value: 'A', label: 'Class A' },
+                { value: 'B', label: 'Class B' },
+              ]}
+            />
+            <FilterDropdown
+              placeholder="All Schedules"
+              value={scheduleFilter}
+              onValueChange={(value) =>
+                setScheduleFilter(
+                  value === 'WEEKDAY' || value === 'WEEKEND' ? value : 'ALL'
+                )
+              }
+              options={[
+                { value: 'ALL', label: 'All Schedules' },
+                { value: 'WEEKDAY', label: 'Weekday Schedule' },
+                { value: 'WEEKEND', label: 'Weekend Schedule' },
+              ]}
+            />
           </div>
 
           {publishedTimetables.length > 0 && (
@@ -274,7 +306,7 @@ export function PublishedTimetablesPage() {
         />
       ) : (
         /* Official Printable University Timetable Document */
-        <article className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 space-y-6 print:border-0 print:rounded-none print:p-0">
+        <article className="published-timetable-print rounded-xl border border-slate-200 bg-white p-6 sm:p-8 space-y-6 print:border-0 print:rounded-none print:p-0">
           {/* Official Institutional Header */}
           <header className="border-b-2 border-[#2E3192] pb-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-start gap-3.5">
@@ -349,34 +381,49 @@ export function PublishedTimetablesPage() {
             </div>
           </section>
 
-          {/* Official Weekly Schedule Matrix */}
-          <section className="overflow-x-auto rounded-lg border border-slate-300">
-            <table className="w-full min-w-[780px] border-collapse text-xs">
-              <thead>
-                <tr className="bg-[#2E3192] text-white">
-                  <th className="w-32 px-3 py-2.5 text-left font-semibold border-r border-white/20">
-                    Time Slot
-                  </th>
-                  {daysToRender.map((d) => (
-                    <th
-                      key={d.key}
-                      className="px-3 py-2.5 text-left font-semibold border-r last:border-r-0 border-white/20"
-                    >
-                      {d.label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {visibleSlots.map((slot) => (
-                  <tr key={slot.id}>
-                    <td className="align-top px-3 py-3 bg-slate-50 font-mono font-semibold text-slate-800 border-r border-slate-200 tabular-nums whitespace-nowrap">
-                      {slot.label}
-                    </td>
-                    {daysToRender.map((d) => {
-                      const items = activePlacements.filter(
-                        (p) => p.day === d.key && p.timeSlotId === slot.id
-                      );
+          {/* Official Weekly Schedule Matrices */}
+          <div className="space-y-4">
+            {SCHEDULE_GROUPS.filter(
+              (group) => scheduleFilter === 'ALL' || group.key === scheduleFilter
+            ).map(({ key, title, days }) => (
+              <section key={key} className="overflow-x-auto rounded-lg border border-slate-300">
+                <h3 className="bg-slate-100 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-slate-700">
+                  {title}
+                </h3>
+                <table
+                  className={`w-full ${days.length === 2 ? 'min-w-[420px]' : 'min-w-[780px]'} border-collapse text-xs`}
+                >
+                  <thead>
+                    <tr className="bg-[#2E3192] text-white">
+                      <th className="w-32 px-3 py-2.5 text-left font-semibold border-r border-white/20">
+                        Time Slot
+                      </th>
+                      {days.map((d) => (
+                        <th
+                          key={d.key}
+                          className="px-3 py-2.5 text-left font-semibold border-r last:border-r-0 border-white/20"
+                        >
+                          {d.label}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {visibleSlots.map((slot) => (
+                      <tr key={slot.id}>
+                        <td className="align-top px-3 py-3 bg-slate-50 font-mono font-semibold text-slate-800 border-r border-slate-200 tabular-nums whitespace-nowrap">
+                          {slot.label}
+                        </td>
+                        {days.map((d) => {
+                          const items = activePlacements.filter((p) => {
+                            if (p.day !== d.key || p.timeSlotId !== slot.id) return false;
+                            if (classFilter === 'ALL') return true;
+                            return classes.some(
+                              (classItem) =>
+                                p.classIds.includes(classItem.id) &&
+                                classItem.section === classFilter
+                            );
+                          });
                       return (
                         <td
                           key={`${slot.id}-${d.key}`}
@@ -391,7 +438,11 @@ export function PublishedTimetablesPage() {
                                 const lec = lecturers.find((l) => l.id === p.lecturerId);
                                 const rm = rooms.find((r) => r.id === p.roomId);
                                 const clsCodes = classes
-                                  .filter((c) => p.classIds.includes(c.id))
+                                  .filter(
+                                    (c) =>
+                                      p.classIds.includes(c.id) &&
+                                      (classFilter === 'ALL' || c.section === classFilter)
+                                  )
                                   .map((c) => c.section)
                                   .join('+');
 
@@ -426,12 +477,14 @@ export function PublishedTimetablesPage() {
                           )}
                         </td>
                       );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </section>
+            ))}
+          </div>
 
           {signatureError && (
             <div className="print:hidden rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs text-rose-700 flex items-center justify-between">

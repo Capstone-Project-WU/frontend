@@ -272,10 +272,7 @@ export function TimetableManagementPage({
     return [...shiftSlots, ...extras].sort((a, b) => a.order - b.order);
   }, [isLecturer, activeTimetable, timeSlots, scopedPlacements]);
 
-  const activeShift = shifts.find((s) => s.id === activeTimetable?.shiftId);
-  const includeSunday =
-    Boolean(activeShift?.days.includes('SUN')) ||
-    scopedPlacements.some((p) => p.day === 'SUN');
+  const includeSunday = true;
 
   const getCellHighlight = (
     day: DayOfWeek,
